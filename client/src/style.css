@@ -56,26 +56,26 @@
   --amber-900: #78350f;
   --amber-950: #451a03;
 
-  /* ─── Sunext Brand Palette ─── */
-  /* Primary – Purple */
-  --brand-purple: #7B2FF2;
-  --brand-purple-dark: #5A1DB8;
-  --brand-purple-light: #A96BF7;
-  --brand-purple-soft: #E8D5FC;
+  /* ─── Apple Design System Palette ─── */
+  /* Primary – Apple Blue */
+  --brand-purple: #0071E3;
+  --brand-purple-dark: #0055B3;
+  --brand-purple-light: #40A0FF;
+  --brand-purple-soft: #E8F0FE;
 
-  /* Secondary – Orange */
-  --brand-orange: #FF7A00;
-  --brand-orange-dark: #CC6200;
-  --brand-orange-light: #FFB366;
-  --brand-orange-soft: #FFE0C2;
+  /* Secondary – Apple Gray */
+  --brand-orange: #6E6E73;
+  --brand-orange-dark: #3A3A3C;
+  --brand-orange-light: #98989D;
+  --brand-orange-soft: #F2F2F7;
 
-  /* Neutrals */
-  --brand-dark: #1A1A2E;
-  --brand-gray-700: #4A4A5A;
-  --brand-gray-300: #B0B0C0;
-  --brand-gray-200: #D8D8E4;
+  /* Apple Neutrals */
+  --brand-dark: #1D1D1F;
+  --brand-gray-700: #3A3A3C;
+  --brand-gray-300: #AEAEB2;
+  --brand-gray-200: #E5E5EA;
   --brand-white: #FFFFFF;
-  /* ─────────────────────────── */
+  /* ────────────────────────────────── */
 
   --gizmo-gray-500: #999;
   --gizmo-gray-600: #666;
@@ -88,145 +88,143 @@
   --markdown-font-size: 1rem;
 }
 html {
-  /* ── Sunext Brand accent references ── */
-  --brand-purple: #7B2FF2;
-  --brand-purple-dark: #5A1DB8;
-  --brand-purple-light: #A96BF7;
-  --brand-purple-soft: #E8D5FC;
-  --brand-orange: #FF7A00;
-  --brand-orange-dark: #CC6200;
-  --brand-orange-light: #FFB366;
-  --brand-orange-soft: #FFE0C2;
+  /* ── Apple HIG accent references ── */
+  --brand-purple: #0071E3;
+  --brand-purple-dark: #0055B3;
+  --brand-purple-light: #40A0FF;
+  --brand-purple-soft: #E8F0FE;
+  --brand-orange: #6E6E73;
+  --brand-orange-dark: #3A3A3C;
+  --brand-orange-light: #98989D;
+  --brand-orange-soft: #F2F2F7;
 
   --presentation: var(--white);
-  --text-primary: var(--brand-dark, #1A1A2E);
-  --text-secondary: var(--brand-gray-700, #4A4A5A);
-  --text-secondary-alt: var(--brand-gray-700, #4A4A5A);
-  --text-tertiary: var(--brand-gray-300, #B0B0C0);
+  --text-primary: #1D1D1F;
+  --text-secondary: #3A3A3C;
+  --text-secondary-alt: #3A3A3C;
+  --text-tertiary: #6E6E73;
   --text-warning: var(--amber-500);
   --text-destructive: var(--red-600);
-  --ring-primary: var(--brand-purple, #7B2FF2);
-  --header-primary: var(--white);
-  --header-hover: var(--brand-purple-soft, #E8D5FC);
-  --header-button-hover: var(--brand-purple-soft, #E8D5FC);
-  --surface-active: var(--brand-purple-soft, #E8D5FC);
-  --surface-active-alt: var(--brand-gray-200, #D8D8E4);
-  --surface-hover: var(--brand-purple-soft, #E8D5FC);
-  --surface-hover-alt: var(--brand-gray-200, #D8D8E4);
-  --surface-primary: var(--white);
-  --surface-primary-alt: var(--gray-50);
-  --surface-primary-contrast: var(--brand-gray-200, #D8D8E4);
-  --surface-secondary: var(--gray-50);
-  --surface-secondary-alt: var(--brand-gray-200, #D8D8E4);
-  --surface-tertiary: var(--brand-gray-200, #D8D8E4);
-  --surface-tertiary-alt: var(--white);
-  --surface-dialog: var(--white);
-  --surface-submit: var(--brand-purple, #7B2FF2);
-  --surface-submit-hover: var(--brand-purple-dark, #5A1DB8);
+  --ring-primary: #0071E3;
+  --header-primary: #FFFFFF;
+  --header-hover: #F2F2F7;
+  --header-button-hover: #F2F2F7;
+  --surface-active: #E8F0FE;
+  --surface-active-alt: #E5E5EA;
+  --surface-hover: #F5F5F7;
+  --surface-hover-alt: #E5E5EA;
+  --surface-primary: #FFFFFF;
+  --surface-primary-alt: #F5F5F7;
+  --surface-primary-contrast: #E5E5EA;
+  --surface-secondary: #F5F5F7;
+  --surface-secondary-alt: #E5E5EA;
+  --surface-tertiary: #E5E5EA;
+  --surface-tertiary-alt: #FFFFFF;
+  --surface-dialog: #FFFFFF;
+  --surface-submit: #0071E3;
+  --surface-submit-hover: #0055B3;
   --surface-destructive: var(--red-700);
   --surface-destructive-hover: var(--red-800);
-  --surface-chat: var(--white);
-  --border-light: var(--brand-gray-200, #D8D8E4);
-  --border-medium-alt: var(--brand-gray-300, #B0B0C0);
-  --border-medium: var(--brand-gray-300, #B0B0C0);
-  --border-heavy: var(--brand-gray-700, #4A4A5A);
-  --border-xheavy: var(--brand-dark, #1A1A2E);
+  --surface-chat: #FFFFFF;
+  --border-light: #E5E5EA;
+  --border-medium-alt: #C7C7CC;
+  --border-medium: #C7C7CC;
+  --border-heavy: #6E6E73;
+  --border-xheavy: #1D1D1F;
   --border-destructive: var(--red-600);
-  /* These are test styles */
 
-  --background: 0 0% 100%; /* white background for dialogs */
-  --foreground: 0 0% 3.9%;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 11.4%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 3.9%;
-  --primary: 270 89% 56%;
+  --card-foreground: 0 0% 11.4%;
+  --primary: 211 100% 44.5%;
   --primary-foreground: 0 0% 98%;
-  --secondary: 28 100% 50%;
+  --secondary: 240 6% 44%;
   --secondary-foreground: 0 0% 98%;
-  --muted: 270 100% 97%;
-  --muted-foreground: 270 8% 35%;
-  --accent: 270 100% 97%;
-  --accent-foreground: 270 89% 35%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 43%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 211 100% 44.5%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
-  --border: 270 30% 88%;
-  --input: 270 30% 88%;
-  --ring: 270 89% 56%;
-  --radius: 0.5rem;
-  --chart-1: 270 89% 56%;
-  --chart-2: 28 100% 50%;
+  --border: 240 6% 90%;
+  --input: 240 6% 90%;
+  --ring: 211 100% 44.5%;
+  --radius: 0.75rem;
+  --chart-1: 211 100% 44.5%;
+  --chart-2: 240 6% 44%;
   --chart-3: 197 37% 24%;
-  --chart-4: 270 60% 70%;
-  --chart-5: 28 100% 70%;
+  --chart-4: 211 60% 60%;
+  --chart-5: 240 6% 60%;
   --switch-unchecked: 0 0% 58%;
 }
 .dark {
-  /* ── Sunext Brand accent references (dark mode) ── */
-  --brand-purple: #A96BF7;
-  --brand-purple-dark: #7B2FF2;
-  --brand-purple-light: #C49EFB;
-  --brand-purple-soft: #2D1A4A;
-  --brand-orange: #FFB366;
-  --brand-orange-dark: #FF7A00;
-  --brand-orange-light: #FFD4A3;
-  --brand-orange-soft: #3D2200;
+  /* ── Apple HIG Dark Mode ── */
+  --brand-purple: #2997FF;
+  --brand-purple-dark: #0071E3;
+  --brand-purple-light: #6DB5FF;
+  --brand-purple-soft: #0A2540;
+  --brand-orange: #98989D;
+  --brand-orange-dark: #6E6E73;
+  --brand-orange-light: #AEAEB2;
+  --brand-orange-soft: #1C1C1E;
 
-  --presentation: var(--gray-800);
-  --text-primary: var(--gray-100);
-  --text-secondary: var(--brand-gray-300, #B0B0C0);
-  --text-secondary-alt: var(--gray-400);
-  --text-tertiary: var(--gray-500);
+  --presentation: #1C1C1E;
+  --text-primary: #F5F5F7;
+  --text-secondary: #AEAEB2;
+  --text-secondary-alt: #8E8E93;
+  --text-tertiary: #636366;
   --text-warning: var(--amber-500);
-  --text-destructive: var(--red-600);
-  --header-primary: var(--gray-900);
-  --header-hover: var(--brand-purple-soft, #2D1A4A);
-  --header-button-hover: var(--brand-purple-soft, #2D1A4A);
-  --surface-active: var(--brand-purple-soft, #2D1A4A);
-  --surface-active-alt: var(--gray-700);
-  --surface-hover: var(--brand-purple-soft, #2D1A4A);
-  --surface-hover-alt: var(--gray-700);
-  --surface-primary: var(--brand-dark, #1A1A2E);
-  --surface-primary-alt: var(--gray-850);
-  --surface-primary-contrast: var(--gray-850);
-  --surface-secondary: var(--gray-800);
-  --surface-secondary-alt: var(--gray-800);
-  --surface-tertiary: var(--gray-700);
-  --surface-tertiary-alt: var(--gray-700);
-  --surface-dialog: var(--gray-850);
-  --surface-submit: var(--brand-purple, #A96BF7);
-  --surface-submit-hover: var(--brand-purple-dark, #7B2FF2);
+  --text-destructive: var(--red-500);
+  --header-primary: #161617;
+  --header-hover: #2C2C2E;
+  --header-button-hover: #2C2C2E;
+  --surface-active: #0A2540;
+  --surface-active-alt: #3A3A3C;
+  --surface-hover: #2C2C2E;
+  --surface-hover-alt: #3A3A3C;
+  --surface-primary: #1C1C1E;
+  --surface-primary-alt: #161617;
+  --surface-primary-contrast: #2C2C2E;
+  --surface-secondary: #2C2C2E;
+  --surface-secondary-alt: #2C2C2E;
+  --surface-tertiary: #3A3A3C;
+  --surface-tertiary-alt: #3A3A3C;
+  --surface-dialog: #1C1C1E;
+  --surface-submit: #2997FF;
+  --surface-submit-hover: #0071E3;
   --surface-destructive: var(--red-800);
   --surface-destructive-hover: var(--red-900);
-  --surface-chat: var(--gray-800);
-  --border-light: var(--gray-700);
-  --border-medium-alt: var(--gray-600);
-  --border-medium: var(--gray-600);
-  --border-heavy: var(--gray-500);
-  --border-xheavy: var(--gray-400);
+  --surface-chat: #1C1C1E;
+  --border-light: #2C2C2E;
+  --border-medium-alt: #3A3A3C;
+  --border-medium: #3A3A3C;
+  --border-heavy: #48484A;
+  --border-xheavy: #636366;
   --border-destructive: var(--red-500);
-  /* These are test styles */
 
-  --background: 240 27% 14%;
-  --foreground: 0 0% 98%;
-  --card: 240 27% 10%;
-  --card-foreground: 0 0% 98%;
-  --primary: 270 89% 70%;
-  --primary-foreground: 270 100% 10%;
-  --secondary: 28 100% 70%;
+  --background: 240 6% 11%;
+  --foreground: 0 0% 96%;
+  --card: 240 6% 9%;
+  --card-foreground: 0 0% 96%;
+  --primary: 211 100% 60%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 240 4% 60%;
   --secondary-foreground: 0 0% 9%;
-  --muted: 240 20% 20%;
-  --muted-foreground: 240 10% 65%;
-  --accent: 270 60% 25%;
-  --accent-foreground: 0 0% 98%;
+  --muted: 240 5% 17%;
+  --muted-foreground: 240 4% 57%;
+  --accent: 211 100% 10%;
+  --accent-foreground: 0 0% 96%;
   --destructive: 0 62.8% 40.6%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 20% 22%;
-  --input: 240 20% 22%;
-  --ring: 270 89% 70%;
-  --chart-1: 270 89% 70%;
-  --chart-2: 28 100% 70%;
+  --border: 240 5% 17%;
+  --input: 240 5% 17%;
+  --ring: 211 100% 60%;
+  --chart-1: 211 100% 60%;
+  --chart-2: 240 4% 60%;
   --chart-3: 30 80% 55%;
-  --chart-4: 270 65% 60%;
-  --chart-5: 28 100% 55%;
+  --chart-4: 211 65% 50%;
+  --chart-5: 240 4% 50%;
   --switch-unchecked: 0 0% 40%;
 }
 .gizmo {
@@ -566,8 +564,8 @@ select {
   background-size: 1.5em 1.5em;
   padding-right: 2.5rem;
   background-color: #fff;
-  border-color: #8e8ea0;
-  border-radius: 0;
+  border-color: #C7C7CC;
+  border-radius: 0.5rem;
   border-width: 1px;
   font-size: 1rem;
   line-height: 1.5rem;
@@ -628,20 +626,19 @@ select {
 }
 
 .creative-tab {
-  /* background: linear-gradient(90deg, #904887 10.79%, #8B257E 87.08%); */
-  background: linear-gradient(90deg, #904887 10.79%, #8b257e 87.08%);
+  background: linear-gradient(90deg, #2997FF 10.79%, #0071E3 87.08%);
 }
 
 .fast-tab {
-  background: linear-gradient(90deg, #2870ea 10.79%, #1b4aef 87.08%);
+  background: linear-gradient(90deg, #34C759 10.79%, #248A3D 87.08%);
 }
 
 .balanced-tab {
-  background: linear-gradient(90deg, #d7871a 10.79%, #9f6005 87.08%);
+  background: linear-gradient(90deg, #5856D6 10.79%, #3634A3 87.08%);
 }
 
 .precise-tab {
-  background: linear-gradient(90deg, #006880 10.79%, #005366 87.08%);
+  background: linear-gradient(90deg, #FF9F0A 10.79%, #C77700 87.08%);
 }
 
 p > small {
