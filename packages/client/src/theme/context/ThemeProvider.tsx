@@ -35,11 +35,9 @@ export interface ThemeProviderProps {
 /**
  * Check if theme is dark
  */
-export const isDark = (theme: string): boolean => {
-  if (theme === 'system') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-  return theme === 'dark';
+export const isDark = (_theme: string): boolean => {
+  // Dark mode disabled — always use light
+  return false;
 };
 
 /**
@@ -62,16 +60,8 @@ const isValidThemeColors = (value: unknown): value is IThemeRGB => {
  * Get initial theme from localStorage or default to 'system'
  */
 const getInitialTheme = (): string => {
-  if (typeof window === 'undefined') return 'system';
-  try {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored && ['light', 'dark', 'system'].includes(stored)) {
-      return stored;
-    }
-  } catch {
-    // localStorage not available
-  }
-  return 'system';
+  // Dark mode disabled — always return 'light'
+  return 'light';
 };
 
 /**
@@ -123,11 +113,12 @@ export function ThemeProvider({
   // Track if props have been initialized
   const initialized = useRef(false);
 
-  const setTheme = useCallback((newTheme: string) => {
-    setThemeState(newTheme);
+  const setTheme = useCallback((_newTheme: string) => {
+    // Dark mode disabled — always force 'light'
+    setThemeState('light');
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(THEME_KEY, newTheme);
+      localStorage.setItem(THEME_KEY, 'light');
     } catch {
       // localStorage not available
     }

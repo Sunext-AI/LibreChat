@@ -49,9 +49,8 @@ export const ThemeSelector = ({
 }) => {
   const localize = useLocalize();
 
+  // Dark mode disabled — only light theme available
   const themeOptions = [
-    { value: 'system', label: localize('com_nav_theme_system') },
-    { value: 'dark', label: localize('com_nav_theme_dark') },
     { value: 'light', label: localize('com_nav_theme_light') },
   ];
 
