@@ -80,14 +80,14 @@ OPT_OUT      - Từ chối tính năng (memories)
 | MARKETPLACE | ✅ | | | |
 | PEOPLE_PICKER | VIEW_USERS, VIEW_GROUPS, VIEW_ROLES đều ✅ | | | |
 
-### USER — Hạn chế chia sẻ:
+### USER — Chỉ được USE (không CREATE, không SHARE):
 | Tính năng | USE | CREATE | SHARE | SHARE_PUBLIC |
-|-----------|-----|--------|-------|--------------|
-| PROMPTS | ✅ | ✅ | ❌ | ❌ |
-| AGENTS | ✅ | ✅ | ❌ | ❌ |
+|-----------|-----|--------|-------|--------------| 
+| PROMPTS | ✅ | ❌ | ❌ | ❌ |
+| AGENTS | ✅ | ❌ | ❌ | ❌ |
 | MCP_SERVERS | ✅ | ❌ | ❌ | ❌ |
 | REMOTE_AGENTS | ❌ | ❌ | ❌ | ❌ |
-| SKILLS | ✅ | ✅ | ❌ | ❌ |
+| SKILLS | ✅ | ❌ | ❌ | ❌ |
 | MARKETPLACE | ❌ | | | |
 | PEOPLE_PICKER | VIEW_USERS/GROUPS/ROLES đều ❌ | | | |
 
