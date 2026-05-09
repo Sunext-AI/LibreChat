@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import {
   Permissions,
+  SystemRoles,
   EModelEndpoint,
   PermissionTypes,
   isParamEndpoint,
@@ -25,6 +26,7 @@ import {
   useGetAgentsConfig,
   useHasAccess,
 } from '~/hooks';
+import { useAuthContext } from '~/hooks/AuthContext';
 import MCPBuilderPanel from '~/components/SidePanel/MCPBuilder/MCPBuilderPanel';
 import AgentPanelSwitch from '~/components/SidePanel/Agents/AgentPanelSwitch';
 import BookmarkPanel from '~/components/SidePanel/Bookmarks/BookmarkPanel';
@@ -60,6 +62,7 @@ export default function useSideNavLinks({
     permissionType: PermissionTypes.SKILLS,
     permission: Permissions.USE,
   });
+  const { user } = useAuthContext();
   const hasAccessToBookmarks = useHasAccess({
     permissionType: PermissionTypes.BOOKMARKS,
     permission: Permissions.USE,
@@ -130,7 +133,7 @@ export default function useSideNavLinks({
       });
     }
 
-    if (hasAccessToSkills && skillsEnabled) {
+    if (hasAccessToSkills && skillsEnabled && user?.role !== SystemRoles.USER) {
       links.push({
         title: 'com_ui_skills',
         label: '',
@@ -236,6 +239,7 @@ export default function useSideNavLinks({
     hasAccessToCreateMCP,
     includeHidePanel,
     hidePanel,
+    user?.role,
   ]);
 
   return Links;
