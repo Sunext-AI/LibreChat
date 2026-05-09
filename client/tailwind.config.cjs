@@ -11,12 +11,12 @@ module.exports = {
   darkMode: ['class'],
   theme: {
     fontFamily: {
-      sans: ['Inter', 'sans-serif'],
-      mono: ['Roboto Mono', 'monospace'],
+      sans: ['Be Vietnam Pro', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+      mono: ['DM Mono', 'Roboto Mono', 'ui-monospace', 'monospace'],
     },
     // fontFamily: {
-    //   sans: ['Söhne', 'sans-serif'],
-    //   mono: ['Söhne Mono', 'monospace'],
+    //   sans: ['DM Sans', 'sans-serif'],       /* Google Material style */
+    //   sans: ['Inter', 'sans-serif'],          /* old */
     // },
     extend: {
       width: {

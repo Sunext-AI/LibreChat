@@ -88,7 +88,7 @@ OPT_OUT      - Từ chối tính năng (memories)
 | MCP_SERVERS | ✅ | ❌ | ❌ | ❌ |
 | REMOTE_AGENTS | ❌ | ❌ | ❌ | ❌ |
 | SKILLS | ✅ | ❌ | ❌ | ❌ |
-| MARKETPLACE | ❌ | | | |
+| MARKETPLACE | ✅ | | | |
 | PEOPLE_PICKER | VIEW_USERS/GROUPS/ROLES đều ❌ | | | |
 
 ---
