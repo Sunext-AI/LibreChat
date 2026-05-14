@@ -32,15 +32,15 @@ export default function AgentMarketplaceButton({
     <TooltipAnchor
       description={localize('com_agents_marketplace')}
       render={
-        <Button
-          variant="outline"
+        <button
           data-testid="nav-agents-marketplace-button"
           aria-label={localize('com_agents_marketplace')}
-          className="rounded-full border-none bg-transparent p-2 hover:bg-surface-hover md:rounded-xl"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors text-text-secondary hover:bg-surface-hover hover:text-text-primary"
           onClick={handleAgentMarketplace}
         >
-          <LayoutGrid className="icon-lg text-text-primary" aria-hidden="true" />
-        </Button>
+          <LayoutGrid className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+          <span className="truncate">{localize('com_agents_marketplace')}</span>
+        </button>
       }
     />
   );

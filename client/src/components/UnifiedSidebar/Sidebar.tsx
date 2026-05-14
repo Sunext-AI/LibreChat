@@ -3,16 +3,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRecoilValue } from 'recoil';
 import { SquarePen } from 'lucide-react';
 import { QueryKeys } from 'librechat-data-provider';
-import { Skeleton, Sidebar as SidebarIcon, Button, TooltipAnchor } from '@librechat/client';
+import { Skeleton, Sidebar as SidebarIcon, Button, TooltipAnchor, useMediaQuery } from '@librechat/client';
 import type { NavLink } from '~/common';
 import { CLOSE_SIDEBAR_ID } from '~/components/Chat/Menus/OpenSidebar';
 import { useActivePanel, DEFAULT_PANEL } from '~/Providers';
 import SidePanelNav from '~/components/SidePanel/Nav';
-import { useLocalize, useNewConvo } from '~/hooks';
+import { useLocalize, useNewConvo, useShowMarketplace } from '~/hooks';
 import { clearMessagesCache, cn } from '~/utils';
 import store from '~/store';
+import SearchBar from '~/components/Nav/SearchBar';
 
 const AccountSettings = lazy(() => import('~/components/Nav/AccountSettings'));
+const AgentMarketplaceButton = lazy(() => import('~/components/Nav/AgentMarketplaceButton'));
 
 /** New Chat button in sidebar header */
 const NewChatButton = memo(function NewChatButton({
@@ -129,6 +131,9 @@ function Sidebar({
 }) {
   const localize = useLocalize();
   const { active, setActive } = useActivePanel();
+  const isSmallScreen = useMediaQuery('(max-width: 768px)');
+  const showAgentMarketplace = useShowMarketplace();
+  const search = useRecoilValue(store.search);
 
   const toggleLabel = expanded ? 'com_nav_close_sidebar' : 'com_nav_open_sidebar';
   const toggleClick = expanded ? onCollapse : onExpand;
@@ -171,6 +176,16 @@ function Sidebar({
             }
           />
           <NewChatButton setActive={setActive} />
+        </div>
+
+        {/* Marketplace & Search (Moved to TOP) */}
+        <div className="flex flex-shrink-0 flex-col gap-0.5 px-2 py-2 pb-0">
+          <SearchBar isSmallScreen={isSmallScreen} />
+          {showAgentMarketplace && (
+            <Suspense fallback={null}>
+              <AgentMarketplaceButton isSmallScreen={isSmallScreen} toggleNav={onCollapse} />
+            </Suspense>
+          )}
         </div>
 
         {/* Top menu items: Bookmark, Prompt */}
