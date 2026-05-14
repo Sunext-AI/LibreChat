@@ -130,6 +130,8 @@ export type NavLink = {
   onClick?: (e?: React.MouseEvent) => void;
   variant?: 'default' | 'ghost';
   id: string;
+  /** Optional group for sidebar icon strip layout: 'top' renders above divider, 'bottom' renders below */
+  group?: 'top' | 'bottom';
 };
 
 export interface DataColumnMeta {

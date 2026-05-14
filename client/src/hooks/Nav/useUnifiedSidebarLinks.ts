@@ -1,11 +1,8 @@
 import { useMemo } from 'react';
 import { useRecoilValue } from 'recoil';
-import { MessagesSquare } from 'lucide-react';
 import { useUserKeyQuery } from 'librechat-data-provider/react-query';
 import { getConfigDefaults, getEndpointField } from 'librechat-data-provider';
 import type { TEndpointsConfig } from 'librechat-data-provider';
-import type { NavLink } from '~/common';
-import ConversationsSection from '~/components/UnifiedSidebar/ConversationsSection';
 import { useGetEndpointsQuery, useGetStartupConfig } from '~/data-provider';
 import useSideNavLinks from '~/hooks/Nav/useSideNavLinks';
 import store from '~/store';
@@ -49,17 +46,7 @@ export default function useUnifiedSidebarLinks() {
     includeHidePanel: false,
   });
 
-  const links = useMemo(() => {
-    const conversationLink: NavLink = {
-      title: 'com_ui_chat_history',
-      label: '',
-      icon: MessagesSquare,
-      id: 'conversations',
-      Component: ConversationsSection,
-    };
-
-    return [conversationLink, ...sideNavLinks];
-  }, [sideNavLinks]);
-
-  return links;
+  // Chat history is no longer an icon in the strip — it's the default sidebar content view.
+  // sideNavLinks already contain grouped top/bottom links from useSideNavLinks.
+  return sideNavLinks;
 }

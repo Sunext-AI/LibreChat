@@ -7,15 +7,12 @@ import {
   NotebookPen,
   ScrollText,
   ArrowRightToLine,
-  SlidersHorizontal,
 } from 'lucide-react';
 import {
   Permissions,
   SystemRoles,
   EModelEndpoint,
   PermissionTypes,
-  isParamEndpoint,
-  isAgentsEndpoint,
   isAssistantsEndpoint,
 } from 'librechat-data-provider';
 import type { TInterfaceConfig, TEndpointsConfig } from 'librechat-data-provider';
@@ -31,7 +28,6 @@ import MCPBuilderPanel from '~/components/SidePanel/MCPBuilder/MCPBuilderPanel';
 import AgentPanelSwitch from '~/components/SidePanel/Agents/AgentPanelSwitch';
 import BookmarkPanel from '~/components/SidePanel/Bookmarks/BookmarkPanel';
 import PanelSwitch from '~/components/SidePanel/Builder/PanelSwitch';
-import Parameters from '~/components/SidePanel/Parameters/Panel';
 import { MemoryPanel } from '~/components/SidePanel/Memories';
 import FilesPanel from '~/components/SidePanel/Files/Panel';
 import { PromptsAccordion } from '~/components/Prompts';
@@ -99,6 +95,43 @@ export default function useSideNavLinks({
   const Links = useMemo(() => {
     const links: NavLink[] = [];
 
+    // === TOP GROUP: browsing & creation tools ===
+
+    if (hasAccessToBookmarks) {
+      links.push({
+        title: 'com_sidepanel_conversation_tags',
+        label: '',
+        icon: Bookmark,
+        id: 'bookmarks',
+        Component: BookmarkPanel,
+        group: 'top',
+      });
+    }
+
+    if (hasAccessToPrompts) {
+      links.push({
+        title: 'com_ui_prompts',
+        label: '',
+        icon: NotebookPen,
+        id: 'prompts',
+        Component: PromptsAccordion,
+        group: 'top',
+      });
+    }
+
+    // === BOTTOM GROUP: configuration & builder tools ===
+
+    if (hasAccessToSkills && skillsEnabled && user?.role !== SystemRoles.USER) {
+      links.push({
+        title: 'com_ui_skills',
+        label: '',
+        icon: ScrollText,
+        id: 'skills',
+        Component: SkillsAccordion,
+        group: 'bottom',
+      });
+    }
+
     if (
       endpointsConfig?.[EModelEndpoint.agents] &&
       hasAccessToAgents &&
@@ -111,6 +144,7 @@ export default function useSideNavLinks({
         icon: Bot,
         id: EModelEndpoint.agents,
         Component: AgentPanelSwitch,
+        group: 'bottom',
       });
     }
 
@@ -130,26 +164,7 @@ export default function useSideNavLinks({
         icon: OpenAIMinimalIcon,
         id: EModelEndpoint.assistants,
         Component: PanelSwitch,
-      });
-    }
-
-    if (hasAccessToSkills && skillsEnabled && user?.role !== SystemRoles.USER) {
-      links.push({
-        title: 'com_ui_skills',
-        label: '',
-        icon: ScrollText,
-        id: 'skills',
-        Component: SkillsAccordion,
-      });
-    }
-
-    if (hasAccessToPrompts) {
-      links.push({
-        title: 'com_ui_prompts',
-        label: '',
-        icon: NotebookPen,
-        id: 'prompts',
-        Component: PromptsAccordion,
+        group: 'bottom',
       });
     }
 
@@ -160,16 +175,7 @@ export default function useSideNavLinks({
         icon: Brain,
         id: 'memories',
         Component: MemoryPanel,
-      });
-    }
-
-    if (hasAccessToBookmarks) {
-      links.push({
-        title: 'com_sidepanel_conversation_tags',
-        label: '',
-        icon: Bookmark,
-        id: 'bookmarks',
-        Component: BookmarkPanel,
+        group: 'bottom',
       });
     }
 
@@ -179,22 +185,10 @@ export default function useSideNavLinks({
       icon: AttachmentIcon,
       id: 'files',
       Component: FilesPanel,
+      group: 'bottom',
     });
 
-    if (
-      interfaceConfig.parameters === true &&
-      isParamEndpoint(endpoint ?? '', endpointType ?? '') === true &&
-      !isAgentsEndpoint(endpoint) &&
-      keyProvided
-    ) {
-      links.push({
-        title: 'com_sidepanel_parameters',
-        label: '',
-        icon: SlidersHorizontal,
-        id: 'parameters',
-        Component: Parameters,
-      });
-    }
+    // Parameters panel is intentionally hidden from the sidebar icon strip
 
     if (
       (hasAccessToUseMCPSettings && availableMCPServers && availableMCPServers.length > 0) ||
@@ -206,6 +200,7 @@ export default function useSideNavLinks({
         icon: MCPIcon,
         id: 'mcp-builder',
         Component: MCPBuilderPanel,
+        group: 'bottom',
       });
     }
 
@@ -231,8 +226,6 @@ export default function useSideNavLinks({
     skillsEnabled,
     hasAccessToMemories,
     hasAccessToReadMemories,
-    interfaceConfig.parameters,
-    endpointType,
     hasAccessToBookmarks,
     availableMCPServers,
     hasAccessToUseMCPSettings,

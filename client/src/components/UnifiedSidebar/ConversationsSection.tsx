@@ -11,6 +11,7 @@ import {
   useAuthContext,
   useLocalStorage,
   useNavScrolling,
+  useShowMarketplace,
 } from '~/hooks';
 import { useConversationsInfiniteQuery, useTitleGeneration } from '~/data-provider';
 import { Conversations } from '~/components/Conversations';
@@ -18,12 +19,14 @@ import SearchBar from '~/components/Nav/SearchBar';
 import store from '~/store';
 
 const BookmarkNav = lazy(() => import('~/components/Nav/Bookmarks/BookmarkNav'));
+const AgentMarketplaceButton = lazy(() => import('~/components/Nav/AgentMarketplaceButton'));
 
 const ConversationsSection = memo(() => {
   const localize = useLocalize();
   const isSmallScreen = useMediaQuery('(max-width: 768px)');
   const setSidebarExpanded = useSetRecoilState(store.sidebarExpanded);
   const { isAuthenticated } = useAuthContext();
+  const showAgentMarketplace = useShowMarketplace();
   useTitleGeneration(isAuthenticated);
 
   const [isChatsExpanded, setIsChatsExpanded] = useLocalStorage('chatsExpanded', true);
@@ -108,6 +111,16 @@ const ConversationsSection = memo(() => {
       role="region"
       aria-label={localize('com_ui_chat_history')}
     >
+      {/* TOP SECTION: Marketplace */}
+      {showAgentMarketplace && (
+        <div className="flex-shrink-0 px-3 pb-2 pt-1">
+          <Suspense fallback={null}>
+            <AgentMarketplaceButton isSmallScreen={isSmallScreen} toggleNav={toggleNav} />
+          </Suspense>
+        </div>
+      )}
+
+      {/* MID SECTION: Search + Chat History */}
       <div className="flex items-center gap-0.5 px-3">
         {hasAccessToBookmarks && (
           <Suspense fallback={null}>
@@ -129,6 +142,8 @@ const ConversationsSection = memo(() => {
           setIsChatsExpanded={setIsChatsExpanded}
         />
       </div>
+
+      {/* BOTTOM SECTION: Future menus placeholder (renders only when populated) */}
     </div>
   );
 });

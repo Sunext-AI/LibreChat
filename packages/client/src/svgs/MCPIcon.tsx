@@ -1,8 +1,6 @@
 export default function MCPIcon({ className }: { className?: string }) {
   return (
     <svg
-      width="195"
-      height="195"
       viewBox="0 2 195 195"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
