@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { TooltipAnchor } from '@librechat/client';
 import { getConfigDefaults } from 'librechat-data-provider';
-import type { ModelSelectorProps } from '~/common';
+import type { TStartupConfig } from 'librechat-data-provider';
+import { useGetStartupConfig } from '~/data-provider';
 import {
   renderModelSpecs,
   renderEndpoints,
@@ -67,7 +68,7 @@ function ModelSelectorContent() {
       description={localize('com_ui_select_model')}
       render={
         <button
-          className="my-1 flex h-9 w-full max-w-[70vw] items-center justify-center gap-2 rounded-xl border border-border-light bg-presentation px-3 py-2 text-sm text-text-primary hover:bg-surface-active-alt"
+          className="my-0.5 flex h-8 w-full max-w-[40vw] items-center justify-center gap-1.5 rounded-lg bg-transparent px-2 py-1 text-xs text-text-primary transition-colors hover:bg-surface-hover"
           aria-label={localize('com_ui_select_model')}
         >
           {selectedIcon && React.isValidElement(selectedIcon) && (
@@ -75,14 +76,14 @@ function ModelSelectorContent() {
               {selectedIcon}
             </div>
           )}
-          <span className="flex-grow truncate text-left">{selectedDisplayValue}</span>
+          <span className="max-w-[120px] flex-grow truncate text-left">{selectedDisplayValue}</span>
         </button>
       }
     />
   );
 
   return (
-    <div className="relative flex w-full max-w-md flex-col items-center gap-2">
+    <div className="relative flex max-w-md flex-col items-center">
       <Menu
         values={selectedValues}
         onValuesChange={(values: Record<string, any>) => {
@@ -123,7 +124,13 @@ function ModelSelectorContent() {
   );
 }
 
-export default function ModelSelector({ startupConfig }: ModelSelectorProps) {
+interface ModelSelectorProps {
+  startupConfig?: TStartupConfig;
+}
+
+export default function ModelSelector({ startupConfig: startupConfigProp }: ModelSelectorProps) {
+  const { data: fetchedConfig } = useGetStartupConfig();
+  const startupConfig = startupConfigProp ?? fetchedConfig;
   const interfaceConfig = startupConfig?.interface ?? defaultInterface;
   const modelSpecs = startupConfig?.modelSpecs?.list ?? [];
 

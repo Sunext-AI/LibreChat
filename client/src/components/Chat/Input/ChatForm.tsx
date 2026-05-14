@@ -37,6 +37,7 @@ import SendButton from './SendButton';
 import EditBadges from './EditBadges';
 import BadgeRow from './BadgeRow';
 import Mention from './Mention';
+import ModelSelector from '../Menus/Endpoints/ModelSelector';
 import store from '~/store';
 
 interface ChatFormProps {
@@ -366,6 +367,7 @@ const ChatForm = memo(function ChatForm({
                 }
               />
               <div className="mx-auto flex" />
+              <ModelSelector />
               {SpeechToText && (
                 <AudioRecorder
                   methods={methods}
