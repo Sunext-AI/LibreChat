@@ -49,8 +49,8 @@ graph TB
     end
 
     subgraph RAG["RAG Infrastructure"]
-        API["RAG API<br/>POST /query"]
-        PG["PostgreSQL + pgvector<br/>~100 files embedded"]
+        API["rag-service (FastAPI)<br/>POST /query"]
+        QD["Qdrant<br/>~100 files embedded"]
     end
 
     subgraph Admin["Admin Only"]
@@ -62,9 +62,9 @@ graph TB
     U3 -->|"Chọn Agent"| AGENT
     AGENT --> FS
     FS -->|"semantic search"| API
-    API -->|"similarity query"| PG
+    API -->|"similarity query"| QD
     UPLOAD -->|"embed files"| API
-    API -->|"store vectors"| PG
+    API -->|"store vectors"| QD
 ```
 
 ### 2.2 Luồng hoạt động
@@ -74,23 +74,23 @@ sequenceDiagram
     actor Admin
     actor User
     participant LC as LibreChat
-    participant RAG as RAG API
-    participant PG as pgvector DB
+    participant RAG as rag-service
+    participant QD as Qdrant
 
-    Note over Admin,PG: Phase 1: Admin Setup (một lần)
+    Note over Admin,QD: Phase 1: Admin Setup (một lần)
     Admin->>LC: Tạo Agent "Trợ lý Nội bộ"
     Admin->>LC: Enable file_search capability
     Admin->>LC: Upload 100 files (via UI hoặc script)
     LC->>RAG: POST /embed (per file)
-    RAG->>PG: Store embeddings
+    RAG->>QD: Store embeddings (collection: shared_kb)
     Admin->>LC: Share Agent cho tất cả users
 
-    Note over User,PG: Phase 2: User Query (hàng ngày)
+    Note over User,QD: Phase 2: User Query (hàng ngày)
     User->>LC: Chọn Agent "Trợ lý Nội bộ"
     User->>LC: "Quy trình xử lý sự cố ATTT là gì?"
-    LC->>RAG: POST /query {query, k=5}
-    RAG->>PG: Similarity search
-    PG-->>RAG: Top-5 relevant chunks
+    LC->>RAG: POST /query {query, k=5, entity_id}
+    RAG->>QD: Similarity search + payload filter
+    QD-->>RAG: Top-5 relevant chunks
     RAG-->>LC: Ranked results
     LC->>LC: Inject context + generate response
     LC-->>User: "Theo QĐ.05, quy trình xử lý sự cố..."
@@ -101,8 +101,8 @@ sequenceDiagram
 | Thành phần | Vai trò | Có sẵn? |
 |---|---|---|
 | LibreChat API | Server chính, quản lý Agents | ✅ Có |
-| RAG API | Embedding & vector search | ✅ Có |
-| PostgreSQL + pgvector | Lưu trữ vectors | ✅ Có |
+| rag-service (FastAPI) | Embedding & vector search | 🔧 Migrate sang Qdrant — xem `docs/rag-qdrant-migration.md` |
+| Qdrant | Lưu trữ vectors (collections: `user_uploads`, `shared_kb`) | 🔧 Migrate từ pgvector |
 | Agent "Trợ lý Nội bộ" | Entry point cho users | 🔧 Cần tạo |
 | Upload Script (optional) | Batch upload 100 files | 🔧 Cần viết |
 
@@ -116,8 +116,12 @@ sequenceDiagram
 
 ```bash
 # RAG Configuration — bắt buộc
-RAG_API_URL=http://rag_api:8000
+RAG_API_URL=http://rag-service:8000
 RAG_PORT=8000
+
+# Qdrant
+QDRANT_URL=http://qdrant:6333
+QDRANT_API_KEY=xxx
 
 # Embedding model
 EMBEDDINGS_PROVIDER=azureOpenAI
@@ -128,17 +132,17 @@ RAG_OPENAI_API_KEY=sk-xxx   # hoặc dùng OPENAI_API_KEY chung
 **Kiểm tra services đang chạy:**
 
 ```bash
-# Kiểm tra RAG API health
+# Kiểm tra RAG service health
 curl http://localhost:8000/health
 
 # Kiểm tra Docker containers
-docker ps | grep -E "rag_api|vectordb"
+docker ps | grep -E "rag-service|qdrant"
 ```
 
 **Kết quả mong đợi:**
-- `rag_api` container đang chạy
-- `vectordb` (PostgreSQL + pgvector) đang chạy
-- Health endpoint trả về 200 OK
+- `rag-service` container đang chạy
+- `qdrant` đang chạy (internal port 6333)
+- Health endpoint trả về 200 OK với `{"qdrant": "connected"}`
 
 ### 3.2 Bước 2 — Đảm bảo cấu hình `librechat.yaml`
 
@@ -383,27 +387,35 @@ Khi một tài liệu được cập nhật nội dung:
 2. **Upload phiên bản mới**: Upload file đã cập nhật
 3. Save Agent
 
-> **Lưu ý:** Khi xóa file, embeddings trong pgvector cũng sẽ được xóa tự động qua `DELETE /documents` API.
+> **Lưu ý:** Khi xóa file, embeddings trong Qdrant cũng sẽ được xóa tự động qua `DELETE /documents` API (xóa points ở cả 2 collections theo filter `file_id`).
 
 ### 5.3 Monitoring & Health Check
 
 ```bash
-# Kiểm tra RAG API
+# Kiểm tra RAG service
 curl -s http://localhost:8000/health
 
-# Kiểm tra số lượng documents trong pgvector
-docker exec -it vectordb psql -U myuser -d mydatabase \
-  -c "SELECT COUNT(*) FROM langchain_pg_embedding;"
+# Kiểm tra số lượng points trong Qdrant
+curl -s -H "api-key: $QDRANT_API_KEY" \
+  http://qdrant:6333/collections/librechat_shared_kb | jq '.result.points_count'
+curl -s -H "api-key: $QDRANT_API_KEY" \
+  http://qdrant:6333/collections/librechat_user_uploads | jq '.result.points_count'
 
-# Xem log RAG API
-docker logs rag_api --tail 50
+# Xem log rag-service
+docker logs rag-service --tail 50
 ```
 
 ### 5.4 Backup
 
 ```bash
-# Backup pgvector database
-docker exec vectordb pg_dump -U myuser mydatabase > backup_vectordb_$(date +%Y%m%d).sql
+# Backup Qdrant qua snapshot API
+curl -X POST -H "api-key: $QDRANT_API_KEY" \
+  http://qdrant:6333/collections/librechat_shared_kb/snapshots
+curl -X POST -H "api-key: $QDRANT_API_KEY" \
+  http://qdrant:6333/collections/librechat_user_uploads/snapshots
+
+# Copy snapshot ra ngoài container (snapshots lưu trong volume qdrant_data/snapshots/)
+docker cp qdrant:/qdrant/storage/snapshots ./backups/qdrant/$(date +%Y%m%d)/
 
 # Backup files gốc (nên giữ bản copy riêng)
 cp -r /path/to/company-docs /path/to/backup/
@@ -437,7 +449,7 @@ LibreChat RAG API hỗ trợ các định dạng:
 | Số files | ~100 |
 | Trung bình mỗi file | ~10-50 pages |
 | Tổng chunks (ước tính) | ~5,000 - 20,000 |
-| Dung lượng pgvector | ~500MB - 2GB |
+| Dung lượng Qdrant (~1536d × float32 + payload) | ~50MB - 200MB |
 | Thời gian embedding toàn bộ | ~30-60 phút (lần đầu) |
 
 ---
@@ -467,8 +479,8 @@ Nếu nhu cầu tăng, có thể mở rộng mà vẫn không sửa code core:
 
 ## 9. Assumptions
 
-- [x] RAG API service + pgvector đã được deploy trong `docker-compose.yml`
-- [x] Embedding model (OpenAI `text-embedding-3-small`) đã được cấu hình với API key hợp lệ
+- [x] `rag-service` + Qdrant đã được deploy theo `docs/rag-qdrant-migration.md`
+- [x] Embedding model (Azure OpenAI `text-embedding-3-small`) đã được cấu hình với API key hợp lệ
 - [x] Admin có tài khoản với quyền tạo và share Agents
 - [x] Tài liệu PDF/DOC có thể extract text được (không phải scan ảnh thuần túy)
 - [x] LibreChat đang chạy phiên bản hỗ trợ Agent file_search capability
@@ -477,13 +489,13 @@ Nếu nhu cầu tăng, có thể mở rộng mà vẫn không sửa code core:
 
 ## 10. Checklist triển khai
 
-- [ ] Verify RAG API health (`curl http://localhost:8000/health`)
-- [ ] Verify `.env` có đầy đủ RAG config
+- [ ] Verify rag-service health (`curl http://localhost:8000/health`)
+- [ ] Verify `.env` có đầy đủ RAG config (Qdrant URL/API key, Azure OpenAI, JWT_SECRET)
 - [ ] Verify `librechat.yaml` có `fileSearch: true` và `agents.share: true`
 - [ ] Tạo Agent "Trợ lý Nội bộ" với system prompt
 - [ ] Chuẩn bị thư mục chứa 100 files tài liệu
 - [ ] Upload tài liệu (UI hoặc script)
-- [ ] Verify embedding thành công (kiểm tra pgvector count)
+- [ ] Verify embedding thành công (kiểm tra Qdrant `points_count` của `librechat_shared_kb`)
 - [ ] Share Agent cho tất cả users
 - [ ] Test với tài khoản user thường
 - [ ] Gửi hướng dẫn sử dụng cho nhân viên
