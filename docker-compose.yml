@@ -8,7 +8,7 @@ services:
       - "${PORT}:${PORT}"
     depends_on:
       - mongodb
-      - rag_api
+      - rag-service
     image: registry.librechat.ai/danny-avila/librechat-dev:latest
     restart: always
     user: "${UID}:${GID}"
@@ -19,7 +19,7 @@ services:
       - MONGO_URI=mongodb://mongodb:27017/LibreChat
       - MEILI_HOST=http://meilisearch:7700
       - RAG_PORT=${RAG_PORT:-8000}
-      - RAG_API_URL=http://rag_api:${RAG_PORT:-8000}
+      - RAG_API_URL=http://rag-service:${RAG_PORT:-8000}
     volumes:
       - type: bind
         source: ./.env
@@ -46,27 +46,41 @@ services:
       - MEILI_MASTER_KEY=${MEILI_MASTER_KEY}
     volumes:
       - ./meili_data_v1.35.1:/meili_data
-  vectordb:
-    container_name: vectordb
-    image: pgvector/pgvector:0.8.0-pg15-trixie
-    environment:
-      POSTGRES_DB: mydatabase
-      POSTGRES_USER: myuser
-      POSTGRES_PASSWORD: mypassword
+  qdrant:
+    container_name: qdrant
+    image: qdrant/qdrant:v1.12.0
     restart: always
-    volumes:
-      - pgdata2:/var/lib/postgresql/data
-  rag_api:
-    container_name: rag_api
-    image: registry.librechat.ai/danny-avila/librechat-rag-api-dev-lite:latest
     environment:
-      - DB_HOST=vectordb
-      - RAG_PORT=${RAG_PORT:-8000}
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-local-qdrant-key}
+    volumes:
+      - qdrant_data:/qdrant/storage
+  rag-service:
+    container_name: rag-service
+    build: ./rag-service
     restart: always
     depends_on:
-      - vectordb
+      - qdrant
+      - mongodb
     env_file:
       - .env
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-local-qdrant-key}
+      - MONGO_URI=mongodb://mongodb:27017/LibreChat
+      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - RAG_OPENAI_BASEURL=${RAG_OPENAI_BASEURL:-}
+      - OPENAI_API_VERSION=${OPENAI_API_VERSION:-2024-02-01}
+      - EMBEDDINGS_MODEL=${EMBEDDINGS_MODEL:-text-embedding-3-small}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-52428800}
+      - RAG_TEMP_DIR=/tmp/librechat-rag
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
 volumes:
-  pgdata2:
+  qdrant_data:

@@ -101,8 +101,8 @@ sequenceDiagram
 | Thành phần | Vai trò | Có sẵn? |
 |---|---|---|
 | LibreChat API | Server chính, quản lý Agents | ✅ Có |
-| rag-service (FastAPI) | Embedding & vector search | 🔧 Migrate sang Qdrant — xem `docs/rag-qdrant-migration.md` |
-| Qdrant | Lưu trữ vectors (collections: `user_uploads`, `shared_kb`) | 🔧 Migrate từ pgvector |
+| rag-service (FastAPI) | Embedding & vector search | ✅ Contract-compatible service trong `rag-service/` |
+| Qdrant | Lưu trữ vectors (collections: `user_uploads`, `shared_kb`) | ✅ Thay thế pgvector |
 | Agent "Trợ lý Nội bộ" | Entry point cho users | 🔧 Cần tạo |
 | Upload Script (optional) | Batch upload 100 files | 🔧 Cần viết |
 
@@ -126,14 +126,17 @@ QDRANT_API_KEY=xxx
 # Embedding model
 EMBEDDINGS_PROVIDER=azureOpenAI
 EMBEDDINGS_MODEL=text-embedding-3-small
-RAG_OPENAI_API_KEY=sk-xxx   # hoặc dùng OPENAI_API_KEY chung
+RAG_OPENAI_API_KEY=sk-xxx   # preferred cho rag-service
+AZURE_OPENAI_API_KEY=sk-xxx # fallback nếu không set RAG_OPENAI_API_KEY
+AZURE_OPENAI_ENDPOINT=https://<resource>.openai.azure.com/
+OPENAI_API_VERSION=2025-04-01-preview
 ```
 
 **Kiểm tra services đang chạy:**
 
 ```bash
-# Kiểm tra RAG service health
-curl http://localhost:8000/health
+# Kiểm tra RAG service health trong Docker network
+docker compose exec rag-service python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health').read().decode())"
 
 # Kiểm tra Docker containers
 docker ps | grep -E "rag-service|qdrant"
@@ -142,7 +145,7 @@ docker ps | grep -E "rag-service|qdrant"
 **Kết quả mong đợi:**
 - `rag-service` container đang chạy
 - `qdrant` đang chạy (internal port 6333)
-- Health endpoint trả về 200 OK với `{"qdrant": "connected"}`
+- Health endpoint trả về 200 OK với `{"status":"ok","qdrant":"connected","embedder":"azure-openai"}`
 
 ### 3.2 Bước 2 — Đảm bảo cấu hình `librechat.yaml`
 
@@ -393,7 +396,7 @@ Khi một tài liệu được cập nhật nội dung:
 
 ```bash
 # Kiểm tra RAG service
-curl -s http://localhost:8000/health
+docker compose exec rag-service python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health').read().decode())"
 
 # Kiểm tra số lượng points trong Qdrant
 curl -s -H "api-key: $QDRANT_API_KEY" \
@@ -489,7 +492,7 @@ Nếu nhu cầu tăng, có thể mở rộng mà vẫn không sửa code core:
 
 ## 10. Checklist triển khai
 
-- [ ] Verify rag-service health (`curl http://localhost:8000/health`)
+- [ ] Verify rag-service health qua `docker compose exec rag-service ... /health`
 - [ ] Verify `.env` có đầy đủ RAG config (Qdrant URL/API key, Azure OpenAI, JWT_SECRET)
 - [ ] Verify `librechat.yaml` có `fileSearch: true` và `agents.share: true`
 - [ ] Tạo Agent "Trợ lý Nội bộ" với system prompt

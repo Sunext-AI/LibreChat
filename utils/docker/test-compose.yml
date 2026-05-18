@@ -6,7 +6,7 @@ services:
   #     - MONGO_URI=mongodb://mongodb:27017/LibreChat
   #     - MEILI_HOST=http://meilisearch:7700
   #     - RAG_PORT=${RAG_PORT:-8000}
-  #     - RAG_API_URL=http://rag_api:${RAG_PORT:-8000}
+  #     - RAG_API_URL=http://rag-service:${RAG_PORT:-8000}
   client:
     build:
       context: .
@@ -40,27 +40,33 @@ services:
       - MEILI_NO_ANALYTICS=true
     volumes:
       - ./meili_data_v1.7:/meili_data
-  vectordb:
-    image: pgvector/pgvector:0.8.0-pg15-trixie
+  qdrant:
+    image: qdrant/qdrant:v1.12.0
     environment:
-      POSTGRES_DB: mydatabase
-      POSTGRES_USER: myuser
-      POSTGRES_PASSWORD: mypassword
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-local-qdrant-key}
     restart: always
     volumes:
-      - pgdata2:/var/lib/postgresql/data
-  rag_api:
-    image: registry.librechat.ai/danny-avila/librechat-rag-api-dev-lite:latest
-    environment:
-      - DB_HOST=vectordb
-      - RAG_PORT=${RAG_PORT:-8000}
+      - qdrant_data:/qdrant/storage
+  rag-service:
+    build: ../../rag-service
     restart: always
     ports:
       - 8000:8000
     depends_on:
-      - vectordb
+      - qdrant
     env_file:
       - .env
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-local-qdrant-key}
+      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - RAG_OPENAI_BASEURL=${RAG_OPENAI_BASEURL:-}
+      - OPENAI_API_VERSION=${OPENAI_API_VERSION:-2024-02-01}
+      - EMBEDDINGS_MODEL=${EMBEDDINGS_MODEL:-text-embedding-3-small}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-52428800}
 
 volumes:
-  pgdata2:
+  qdrant_data:

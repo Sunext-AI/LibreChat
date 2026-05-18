@@ -1,6 +1,6 @@
 # Migration: pgvector → Qdrant cho chức năng RAG
 
-> **Trạng thái**: Design — chờ phê duyệt triển khai
+> **Trạng thái**: Implemented — contract-first `rag-service` + Qdrant
 > **Ngày tạo**: 2026-05-17
 > **Phiên bản**: 1.0
 > **Tác giả**: SUN team
@@ -239,7 +239,17 @@ LibreChat chỉ check status 200.
 
 Chỉ extract text bằng Docling, trả raw text. KHÔNG embed.
 
-### 5.6 Auth
+### 5.6 `GET /documents/{file_id}/context`
+
+Compatibility endpoint cho cấu hình `RAG_USE_FULL_CONTEXT=true` trong LibreChat.
+
+**Flow:**
+1. Validate JWT → `user_id`
+2. Đọc toàn bộ chunks trong `librechat_user_uploads` theo `file_id + user_id`
+3. Sort theo `chunk_index`
+4. Trả raw string context
+
+### 5.7 Auth
 
 Tất cả route trừ `/health` cần `Authorization: Bearer <jwt>`. JWT HS256 ký bằng `JWT_SECRET` (share với LibreChat).
 
@@ -264,6 +274,8 @@ doc = result.document
 ```
 
 **Supported MIME**: `pdf`, `docx`, `pptx`, `xlsx`, `md`, `txt`, `html`. MIME khác → `known_type: false`.
+
+Implementation note: service thử Docling trước nếu dependency optional `docling` được cài. Docker image mặc định dùng parser nhẹ (`pypdf`, `python-docx`, `python-pptx`, `openpyxl`, text/html) để tránh kéo `torch`/CUDA vào image production.
 
 **Cold start**: Docling lazy-load models (~5-10s). Warmup tại startup event:
 
@@ -358,8 +370,11 @@ rag-service environment:
   JWT_SECRET=${JWT_SECRET}                    # share với LibreChat
   QDRANT_URL=http://qdrant:6333
   QDRANT_API_KEY=${QDRANT_API_KEY}            # internal-only
-  AZURE_OPENAI_API_KEY=${RAG_OPENAI_API_KEY}
+  RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY}     # preferred
+  AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY} # fallback
   AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT}
+  RAG_OPENAI_BASEURL=${RAG_OPENAI_BASEURL}     # fallback endpoint
+  OPENAI_API_VERSION=${OPENAI_API_VERSION}
   EMBEDDINGS_MODEL=text-embedding-3-small
   MONGO_URI=mongodb://mongodb:27017/LibreChat
   MAX_FILE_SIZE=52428800                       # 50MB
@@ -376,7 +391,7 @@ rag-service environment:
 - `user_uploads`: filter Qdrant `user_id == jwt.id` (bắt buộc, ngăn cross-user read)
 - `shared_kb`: filter `entity_id == request.entity_id` (LibreChat đã authorize quyền truy cập Agent trước khi gọi tool)
 
-⚠️ **Risk**: nếu attacker forge JWT (cùng secret) + entity_id → đọc shared_kb. Mitigation: JWT expire 2 phút, rotate `JWT_SECRET` định kỳ.
+⚠️ **Risk**: nếu attacker forge JWT (cùng secret) + entity_id → đọc shared_kb. Mitigation: token short-lived theo LibreChat (hiện mặc định `5m`), rotate `JWT_SECRET` định kỳ.
 
 ### 7.5 Input validation
 
@@ -419,9 +434,10 @@ rag-service environment:
 
 Khi container restart → scan jobs có status ∈ {pending, parsing, embedding, upserting} và `attempts < 3` → re-enqueue. Idempotent nhờ UUID v5.
 
-Endpoint admin (không thuộc contract LibreChat):
+Endpoint admin/ops (không thuộc contract LibreChat):
 - `GET /jobs/{file_id}` — trạng thái 1 job
 - `GET /jobs/stats` — tổng quan {done, failed, pending}
+- `/metrics` — Prometheus metrics
 
 ### 8.3 Graceful shutdown
 
@@ -547,8 +563,11 @@ services:
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_API_KEY=${QDRANT_API_KEY}
       - MONGO_URI=mongodb://mongodb:27017/LibreChat
-      - AZURE_OPENAI_API_KEY=${RAG_OPENAI_API_KEY}
+      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY}
       - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT}
+      - RAG_OPENAI_BASEURL=${RAG_OPENAI_BASEURL}
+      - OPENAI_API_VERSION=${OPENAI_API_VERSION}
       - EMBEDDINGS_MODEL=text-embedding-3-small
       - MAX_FILE_SIZE=52428800
     depends_on: [qdrant, mongodb]
@@ -584,7 +603,7 @@ volumes:
 5. ✅ Có cửa sổ downtime ~1 giờ để cutover
 6. ✅ Doc `rag-global-knowledge-base.md` sẽ được cập nhật (không duplicate)
 7. ⚠️ Docling cold start ~5-10s lần đầu → warmup tại startup
-8. ⚠️ Docling image base ~1-2GB → CI/CD pull chậm hơn rag_api hiện tại (~500MB)
+8. ⚠️ Nếu bật extra `docling`, image có thể lớn hơn đáng kể; image mặc định tránh dependency `torch`/CUDA
 
 ---
 
