@@ -368,6 +368,7 @@ def verify_jwt(token: str) -> str:
 ```yaml
 rag-service environment:
   JWT_SECRET=${JWT_SECRET}                    # share với LibreChat
+  RAG_ENV_FILE=/app/.env                      # optional khi chạy standalone/mount .env
   QDRANT_URL=http://qdrant:6333
   QDRANT_API_KEY=${QDRANT_API_KEY}            # internal-only
   RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY}     # preferred

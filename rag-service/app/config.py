@@ -1,12 +1,16 @@
 from functools import lru_cache
+import os
 from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+ENV_FILE_OPTION = "RAG_ENV_FILE"
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(extra="ignore")
 
     jwt_secret: str = Field(default="", alias="JWT_SECRET")
     qdrant_url: str = Field(default="http://qdrant:6333", alias="QDRANT_URL")
@@ -45,5 +49,25 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return Settings(_env_file=env_file_paths())
 
+
+def env_file_paths() -> tuple[Path, ...]:
+    explicit = os.getenv(ENV_FILE_OPTION)
+    if explicit:
+        return tuple(Path(path).expanduser() for path in explicit.split(os.pathsep) if path)
+
+    config_path = Path(__file__).resolve()
+    candidates = (
+        Path.cwd() / ".env",
+        config_path.parents[2] / ".env",
+        config_path.parents[3] / ".env" if len(config_path.parents) > 3 else config_path.parents[2] / ".env",
+    )
+    seen: set[Path] = set()
+    paths: list[Path] = []
+    for candidate in candidates:
+        resolved = candidate.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            paths.append(resolved)
+    return tuple(paths)
