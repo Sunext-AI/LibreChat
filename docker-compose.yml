@@ -9,6 +9,7 @@ services:
     depends_on:
       - mongodb
       - rag-service
+      - bctc-mcp-server
     image: registry.librechat.ai/danny-avila/librechat-dev:latest
     restart: always
     user: "${UID}:${GID}"
@@ -79,6 +80,33 @@ services:
       - RAG_TEMP_DIR=/tmp/librechat-rag
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  bctc-mcp-server:
+    container_name: bctc-mcp-server
+    build: ./bctc-mcp-server
+    restart: always
+    depends_on:
+      - qdrant
+    env_file:
+      - .env
+    environment:
+      - BCTC_MCP_HOST=0.0.0.0
+      - BCTC_MCP_PORT=8001
+      - BCTC_QDRANT_COLLECTION=${BCTC_QDRANT_COLLECTION:-librechat_shared_kb}
+      - BCTC_ENTITY_ID=${BCTC_ENTITY_ID:-bctc-financial}
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-local-qdrant-key}
+      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - RAG_OPENAI_BASEURL=${RAG_OPENAI_BASEURL:-}
+      - OPENAI_API_VERSION=${OPENAI_API_VERSION:-2024-02-01}
+      - EMBEDDINGS_MODEL=${EMBEDDINGS_MODEL:-text-embedding-3-small}
+      - EMBEDDING_DIMENSIONS=${EMBEDDING_DIMENSIONS:-1536}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3

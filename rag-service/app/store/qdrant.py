@@ -183,6 +183,10 @@ class QdrantStore:
             metadata={
                 "source": payload.get("source"),
                 "page": payload.get("page"),
+                "ticker": payload.get("ticker"),
+                "year": payload.get("year"),
+                "report_name": payload.get("report_name"),
+                "source_path": payload.get("source_path"),
             },
             page_content=str(payload.get("text", "")),
         )
