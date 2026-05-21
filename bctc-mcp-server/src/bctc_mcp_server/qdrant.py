@@ -22,12 +22,10 @@ class BctcQdrantStore:
         year: int | None = None,
         report_type: str | None = None,
     ) -> list[SearchHit]:
-        results = self.client.search(
-            collection_name=self.settings.collection,
-            query_vector=vector,
-            query_filter=self._filter(ticker=ticker, year=year),
+        results = self._search_points(
+            vector=vector,
             limit=limit,
-            with_payload=True,
+            query_filter=self._filter(ticker=ticker, year=year),
         )
         hits = [self._to_hit(result) for result in results]
         if report_type:
@@ -40,6 +38,31 @@ class BctcQdrantStore:
                 or needle in hit.text.casefold()
             ]
         return hits
+
+    def _search_points(
+        self,
+        *,
+        vector: list[float],
+        limit: int,
+        query_filter: models.Filter,
+    ) -> list[models.ScoredPoint]:
+        if hasattr(self.client, "search"):
+            return self.client.search(
+                collection_name=self.settings.collection,
+                query_vector=vector,
+                query_filter=query_filter,
+                limit=limit,
+                with_payload=True,
+            )
+
+        response = self.client.query_points(
+            collection_name=self.settings.collection,
+            query=vector,
+            query_filter=query_filter,
+            limit=limit,
+            with_payload=True,
+        )
+        return list(response.points)
 
     def _filter(self, *, ticker: str | None, year: int | None) -> models.Filter:
         must: list[models.FieldCondition] = []
