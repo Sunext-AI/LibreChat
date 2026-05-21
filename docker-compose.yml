@@ -10,6 +10,7 @@ services:
       - mongodb
       - rag-service
       - bctc-mcp-server
+      - policy-mcp-server
     image: registry.librechat.ai/danny-avila/librechat-dev:latest
     restart: always
     user: "${UID}:${GID}"
@@ -107,6 +108,41 @@ services:
       - EMBEDDING_DIMENSIONS=${EMBEDDING_DIMENSIONS:-1536}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  policy-mcp-server:
+    container_name: policy-mcp-server
+    build: ./policy-mcp-server
+    restart: always
+    depends_on:
+      - qdrant
+    env_file:
+      - .env
+    environment:
+      - POLICY_MCP_HOST=0.0.0.0
+      - POLICY_MCP_PORT=8002
+      - POLICY_QDRANT_COLLECTION=${POLICY_QDRANT_COLLECTION:-librechat_shared_kb}
+      - POLICY_ENTITY_ID=${POLICY_ENTITY_ID:-company-policy}
+      - POLICY_DATA_DIR=${POLICY_DATA_DIR:-rag-data-test/md}
+      - POLICY_DEFAULT_TOP_K=${POLICY_DEFAULT_TOP_K:-6}
+      - POLICY_MAX_TOP_K=${POLICY_MAX_TOP_K:-20}
+      - POLICY_CHUNK_WORDS=${POLICY_CHUNK_WORDS:-512}
+      - POLICY_MIN_CHARS=${POLICY_MIN_CHARS:-200}
+      - POLICY_MAX_FILE_SIZE_BYTES=${POLICY_MAX_FILE_SIZE_BYTES:-0}
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-local-qdrant-key}
+      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY:-}
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT:-}
+      - RAG_OPENAI_BASEURL=${RAG_OPENAI_BASEURL:-}
+      - OPENAI_API_VERSION=${OPENAI_API_VERSION:-2024-02-01}
+      - EMBEDDINGS_MODEL=${EMBEDDINGS_MODEL:-text-embedding-3-small}
+      - EMBEDDING_DIMENSIONS=${EMBEDDING_DIMENSIONS:-1536}
+    volumes:
+      - ./rag-data-test/md:/app/rag-data-test/md:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health', timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3
