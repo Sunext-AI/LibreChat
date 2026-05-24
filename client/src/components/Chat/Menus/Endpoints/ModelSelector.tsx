@@ -10,10 +10,12 @@ import {
   renderCustomGroups,
 } from './components';
 import { ModelSelectorProvider, useModelSelectorContext } from './ModelSelectorContext';
-import { ModelSelectorChatProvider } from './ModelSelectorChatContext';
+import { ModelSelectorChatProvider, useModelSelectorChatContext } from './ModelSelectorChatContext';
 import { getSelectedIcon, getDisplayValue } from './utils';
 import { CustomMenu as Menu } from './CustomMenu';
 import DialogManager from './DialogManager';
+import AgentSelector from './AgentSelector';
+import TierDropdown from './TierDropdown';
 import { useLocalize } from '~/hooks';
 
 const defaultInterface = getConfigDefaults().interface;
@@ -24,6 +26,7 @@ function ModelSelectorContent() {
   const {
     // LibreChat
     agentsMap,
+    tierSpecs,
     modelSpecs,
     mappedEndpoints,
     endpointsConfig,
@@ -61,6 +64,10 @@ function ModelSelectorContent() {
       }),
     [localize, agentsMap, modelSpecs, selectedValues, mappedEndpoints],
   );
+
+  if (tierSpecs.length > 0) {
+    return <TierDropdown />;
+  }
 
   const trigger = (
     <TooltipAnchor
@@ -124,11 +131,29 @@ function ModelSelectorContent() {
   );
 }
 
+interface ModelSelectorRowProps {
+  isInChat: boolean;
+}
+
+function ModelSelectorRow({ isInChat }: ModelSelectorRowProps) {
+  const { agent_id } = useModelSelectorChatContext();
+  return (
+    <div className="flex items-center gap-1">
+      {!isInChat && <AgentSelector />}
+      {!agent_id && <ModelSelectorContent />}
+    </div>
+  );
+}
+
 interface ModelSelectorProps {
+  isInChat?: boolean;
   startupConfig?: TStartupConfig;
 }
 
-export default function ModelSelector({ startupConfig: startupConfigProp }: ModelSelectorProps) {
+export default function ModelSelector({
+  isInChat = false,
+  startupConfig: startupConfigProp,
+}: ModelSelectorProps) {
   const { data: fetchedConfig } = useGetStartupConfig();
   const startupConfig = startupConfigProp ?? fetchedConfig;
   const interfaceConfig = startupConfig?.interface ?? defaultInterface;
@@ -142,7 +167,7 @@ export default function ModelSelector({ startupConfig: startupConfigProp }: Mode
   return (
     <ModelSelectorChatProvider>
       <ModelSelectorProvider startupConfig={startupConfig}>
-        <ModelSelectorContent />
+        <ModelSelectorRow isInChat={isInChat} />
       </ModelSelectorProvider>
     </ModelSelectorChatProvider>
   );

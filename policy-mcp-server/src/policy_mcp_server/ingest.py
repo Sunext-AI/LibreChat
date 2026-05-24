@@ -38,6 +38,14 @@ class ConversionMetadata:
 
 
 @dataclass(frozen=True)
+class PolicyMetadata:
+    department: str | None
+    document_type_label: str | None
+    version: str | None
+    source_type: str | None
+
+
+@dataclass(frozen=True)
 class PolicyDocument:
     relative_path: str
     title: str
@@ -189,6 +197,58 @@ def department_from_path(relative_path: str) -> str | None:
     return parts[0] if len(parts) > 1 else None
 
 
+def parse_policy_metadata(markdown: str) -> PolicyMetadata:
+    department = None
+    document_type_label = None
+    version = None
+    source_type = None
+    in_section = False
+    for raw_line in markdown.splitlines():
+        line = raw_line.strip()
+        if line == "## Policy metadata":
+            in_section = True
+            continue
+        if line.startswith("##"):
+            in_section = False
+            continue
+        if not in_section or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key_norm = normalize_label(key)
+        value_clean = clean_markdown_value(value)
+        if not value_clean:
+            continue
+        if key_norm in ("departments", "department"):
+            department = value_clean
+        elif key_norm in ("document types", "document type"):
+            document_type_label = value_clean
+        elif key_norm == "version":
+            version = value_clean
+        elif key_norm in ("source types", "source type"):
+            source_type = value_clean
+    return PolicyMetadata(
+        department=department,
+        document_type_label=document_type_label,
+        version=version,
+        source_type=source_type,
+    )
+
+
+def document_type_from_label(label: str) -> str | None:
+    norm = normalize_label(label)
+    if any(item in norm for item in ("bieu mau", "bieumau")):
+        return "form"
+    if any(item in norm for item in ("chinh sach", "quy che")):
+        return "policy"
+    if any(item in norm for item in ("quy dinh",)):
+        return "regulation"
+    if any(item in norm for item in ("quy trinh",)):
+        return "procedure"
+    if any(item in norm for item in ("huong dan",)):
+        return "guide"
+    return None
+
+
 def document_type_from_path(relative_path: str, title: str) -> str:
     parts = Path(relative_path).parts
     if COMPANY_ROOT in parts:
@@ -228,19 +288,31 @@ def extract_effective_date(text: str) -> str | None:
 def document_from_path(path: Path, data_dir: Path) -> PolicyDocument:
     markdown = path.read_text(encoding="utf-8", errors="replace")
     metadata, title, content = split_conversion_markdown(markdown)
+    policy_meta = parse_policy_metadata(markdown)
     relative_path = path.relative_to(data_dir).as_posix()
     source_path = metadata.source_path or relative_path.removesuffix(".md")
     title = title or Path(source_path).name
-    department = department_from_path(source_path)
-    document_type = document_type_from_path(source_path, title)
+
+    department = policy_meta.department or department_from_path(source_path)
+
+    document_type = (
+        document_type_from_label(policy_meta.document_type_label)
+        if policy_meta.document_type_label
+        else None
+    ) or document_type_from_path(source_path, title)
+
+    version = policy_meta.version or extract_version(title, source_path, content[:1200])
+
+    source_type = metadata.source_type or policy_meta.source_type
+
     return PolicyDocument(
         relative_path=relative_path,
         title=title,
         department=department,
         document_type=document_type,
-        source_type=metadata.source_type,
+        source_type=source_type,
         status=metadata.status,
-        version=extract_version(title, source_path, content[:1200]),
+        version=version,
         effective_date=extract_effective_date(content[:2000]),
         source_path=source_path,
         text=content,

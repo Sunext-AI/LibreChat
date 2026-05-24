@@ -23,6 +23,7 @@ type ModelSelectorContextType = {
   endpointSearchValues: Record<string, string>;
   searchResults: (t.TModelSpec | Endpoint)[] | null;
   // LibreChat
+  tierSpecs: t.TModelSpec[];
   modelSpecs: t.TModelSpec[];
   mappedEndpoints: Endpoint[];
   agentsMap: t.TAgentsMap | undefined;
@@ -80,6 +81,8 @@ export function ModelSelectorProvider({ children, startupConfig }: ModelSelector
       return true;
     });
   }, [startupConfig, agentsMap]);
+
+  const tierSpecs = useMemo(() => modelSpecs.filter((spec) => spec.tier != null), [modelSpecs]);
 
   const permissionLevel = useAgentDefaultPermissionLevel();
   const { data: agents = null } = useListAgentsQuery(
@@ -247,6 +250,7 @@ export function ModelSelectorProvider({ children, startupConfig }: ModelSelector
       selectedValues,
       endpointSearchValues,
       agentsMap,
+      tierSpecs,
       modelSpecs,
       assistantsMap,
       mappedEndpoints,
@@ -266,6 +270,7 @@ export function ModelSelectorProvider({ children, startupConfig }: ModelSelector
       selectedValues,
       endpointSearchValues,
       agentsMap,
+      tierSpecs,
       modelSpecs,
       assistantsMap,
       mappedEndpoints,

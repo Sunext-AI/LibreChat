@@ -367,7 +367,11 @@ const ChatForm = memo(function ChatForm({
                 }
               />
               <div className="mx-auto flex" />
-              <ModelSelector />
+              <ModelSelector
+                isInChat={
+                  Array.isArray(conversation?.messages) && conversation.messages.length >= 1
+                }
+              />
               {SpeechToText && (
                 <AudioRecorder
                   methods={methods}
