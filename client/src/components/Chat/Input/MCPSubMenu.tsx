@@ -41,10 +41,6 @@ const MCPSubMenu = React.forwardRef<HTMLDivElement, MCPSubMenuProps>(
       getServerStatusIconProps,
     } = mcpServerManager;
 
-    if (!selectableServers || selectableServers.length === 0) {
-      return null;
-    }
-
     const configDialogProps = getConfigDialogProps();
 
     return (
